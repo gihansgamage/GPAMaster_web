@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPA Master | Student GPA Tracker</title>
+  <meta name="description" content="Official website for GPA Master, an Android app for tracking semesters, grades, weighted GPA, and degree progress." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --accent: #06b6d4;
+      --success: #16a34a;
+      --border: #e2e8f0;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+      --radius: 22px;
+      --max-width: 1160px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.16), transparent 30%),
+        radial-gradient(circle at top right, rgba(6, 182, 212, 0.16), transparent 26%),
+        linear-gradient(180deg, #eef2ff 0%, #ffffff 18%, #f8fafc 100%);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: min(var(--max-width), calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 1rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .hero {
+      padding: 5.5rem 0 4rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 1rem;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); }
+    h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+    h3 { font-size: 1.2rem; }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 62ch;
+      margin-bottom: 1.5rem;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1.75rem 0 1.2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.95rem 1.25rem;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 16px 28px rgba(79, 70, 229, 0.22);
+    }
+
+    .btn-secondary {
+      border-color: var(--border);
+      background: white;
+      color: var(--text);
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .hero-card {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      border-radius: 28px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .phone-shell {
+      background: linear-gradient(180deg, #111827, #1f2937);
+      border-radius: 30px;
+      padding: 1rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .screen {
+      border-radius: 24px;
+      background: linear-gradient(180deg, #f8fafc, #ffffff);
+      color: var(--text);
+      padding: 1.25rem;
+      min-height: 430px;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .screen-top, .stat-grid, .feature-grid, .policy-grid, .developer-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .screen-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .feature-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .policy-grid, .developer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .mini-card, .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .mini-card {
+      padding: 1rem;
+      background: rgba(255,255,255,0.98);
+    }
+
+    .mini-card strong,
+    .card strong { display: block; }
+
+    .screen .mini-card {
+      box-shadow: none;
+      border-color: #dbeafe;
+      background: #ffffff;
+    }
+
+    .screen .primary-panel {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: white;
+      border: none;
+    }
+
+    .screen small, .muted { color: var(--muted); }
+    .screen .primary-panel small { color: rgba(255,255,255,0.88); }
+
+    section {
+      padding: 1.5rem 0 4rem;
+    }
+
+    .section-header {
+      max-width: 700px;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      padding: 1.5rem;
+    }
+
+    ul.clean {
+      margin: 0.75rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.8rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .footer {
+      padding: 2rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .footer-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+
+    code.inline {
+      background: #e2e8f0;
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .feature-grid,
+      .policy-grid,
+      .developer-grid,
+      .screen-top,
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="GPA Master home">
+        <span class="brand-mark">G</span>
+        <span>GPA Master</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#developer">Developer Info</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">📱 Android app for semester-by-semester GPA tracking</div>
+          <h1>Track grades, weighted GPA, and degree progress with GPA Master.</h1>
+          <p class="lead">
+            GPA Master helps university students organize semesters, add subjects, calculate GPA across multiple scales,
+            monitor weighted year contributions, and understand progress toward graduation in one clean Android experience.
+          </p>
+          <div class="button-row">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.gihansgamage.gpamaster" target="_blank" rel="noreferrer">View on Google Play</a>
+            <a class="btn btn-secondary" href="#privacy">Read Privacy Policy</a>
+          </div>
+          <div class="badge-row" aria-label="App highlights">
+            <span class="badge">4.0 / 5.0 / 10.0 scales</span>
+            <span class="badge">Weighted year GPA</span>
+            <span class="badge">Semester progress</span>
+            <span class="badge">On-device data storage</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="phone-shell">
+            <div class="screen">
+              <div class="mini-card primary-panel">
+                <strong>Hi, Student 👋</strong>
+                <small>GPA Scale: 4.0 • 4 Years • 2 Semesters/Year</small>
+              </div>
+              <div class="screen-top">
+                <div class="mini-card">
+                  <small>Current GPA</small>
+                  <strong style="font-size: 1.7rem;">3.74</strong>
+                </div>
+                <div class="mini-card">
+                  <small>Total Credits</small>
+                  <strong style="font-size: 1.7rem;">96</strong>
+                </div>
+              </div>
+              <div class="mini-card">
+                <small>Weighted GPA</small>
+                <strong>3.81</strong>
+                <small>Based on year percentages</small>
+              </div>
+              <div class="stat-grid">
+                <div class="mini-card"><small>Semesters</small><strong>6 / 8</strong></div>
+                <div class="mini-card"><small>Progress</small><strong>75%</strong></div>
+                <div class="mini-card"><small>Classification</small><strong>First Class</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-header">
+          <h2>App features</h2>
+          <p class="lead">This section is suitable for a Play Store support website and highlights the key GPA Master capabilities visible in the Android app.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="card">
+            <h3>Semester-by-semester tracking</h3>
+            <p>Create your academic structure by year and semester, then add individual subjects with credits and grades.</p>
+            <ul class="clean">
+              <li>Organize semesters by year.</li>
+              <li>Add and edit subjects easily.</li>
+              <li>See GPA and credits for each semester.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Flexible GPA calculation</h3>
+            <p>Support multiple grading systems so students can calculate results based on their university rules.</p>
+            <ul class="clean">
+              <li>4.0, 5.0, and 10.0 GPA scales.</li>
+              <li>Percentage-based grading support.</li>
+              <li>Custom grade mapping options.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Weighted year contributions</h3>
+            <p>Configure how each academic year contributes to the final GPA when your program uses weighted calculations.</p>
+            <ul class="clean">
+              <li>Custom year weight percentages.</li>
+              <li>Weighted GPA summaries.</li>
+              <li>Degree classification guidance.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Analytics and progress</h3>
+            <p>Review academic performance trends over time and track progress toward program completion.</p>
+            <ul class="clean">
+              <li>Average, minimum, and maximum GPA.</li>
+              <li>Trend indicators and visual charts.</li>
+              <li>Completed semester progress.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Quick actions</h3>
+            <p>Enter grades faster with quick-add flows and simple semester navigation from the main dashboard.</p>
+            <ul class="clean">
+              <li>Quick add grade workflow.</li>
+              <li>Fast access to all semesters.</li>
+              <li>Editable user preferences.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Offline-friendly data handling</h3>
+            <p>Your data stays on your device so you can manage your GPA details without creating an online account.</p>
+            <ul class="clean">
+              <li>No sign-up required.</li>
+              <li>Local storage for settings and records.</li>
+              <li>Simple export/reset options in app.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <div class="section-header">
+          <h2>Privacy Policy</h2>
+          <p class="lead">Use this policy on your public website for the Google Play listing. Replace the email and website values below if you want a different contact identity.</p>
+        </div>
+        <div class="policy-grid">
+          <article class="card">
+            <h3>1. Information we collect</h3>
+            <p>GPA Master is designed to work primarily with data you enter directly into the app, including:</p>
+            <ul class="clean">
+              <li>Your name or profile nickname.</li>
+              <li>Academic structure such as years and semesters.</li>
+              <li>Subject names, grades, percentages, and credits.</li>
+              <li>Calculation preferences such as GPA scale and year weights.</li>
+            </ul>
+            <p>We do not require account registration to use the app.</p>
+          </article>
+
+          <article class="card">
+            <h3>2. How data is used</h3>
+            <p>The data you enter is used only to provide GPA calculation features inside the app, such as:</p>
+            <ul class="clean">
+              <li>Semester GPA calculation.</li>
+              <li>Overall and weighted GPA calculation.</li>
+              <li>Progress tracking and academic analytics.</li>
+              <li>Custom grade mapping and settings management.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>3. Data storage and sharing</h3>
+            <p>Your academic records and preferences are stored locally on your device. GPA Master does not state that it sells personal data or shares academic records with third parties for advertising.</p>
+            <ul class="clean">
+              <li>No mandatory cloud account.</li>
+              <li>No visible in-app advertising on this site version.</li>
+              <li>No claim of third-party sale of personal information.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>4. Permissions and security</h3>
+            <p>The app does not list dangerous runtime permissions in the Android manifest for normal GPA tracking use. Standard Android backup features may still apply if enabled on a user device.</p>
+            <p>Users remain responsible for protecting access to their own phone or tablet.</p>
+          </article>
+
+          <article class="card">
+            <h3>5. Children’s privacy</h3>
+            <p>GPA Master is intended as a productivity tool for students and does not knowingly collect personal information from children through online account creation or web-based profiles.</p>
+          </article>
+
+          <article class="card">
+            <h3>6. Contact and updates</h3>
+            <p>If you have questions about this Privacy Policy, contact the developer using the details below.</p>
+            <p><strong>Email:</strong> <a href="mailto:support@gpamaster.app">support@gpamaster.app</a><br />
+            <strong>Website:</strong> <a href="https://example.com">https://example.com</a><br />
+            <strong>Effective date:</strong> March 20, 2026</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="developer">
+      <div class="container">
+        <div class="section-header">
+          <h2>Developer information</h2>
+          <p class="lead">This section gives Google Play visitors a support contact and a simple explanation of who publishes the app.</p>
+        </div>
+        <div class="developer-grid">
+          <article class="card">
+            <h3>Developer profile</h3>
+            <p><strong>Developer name:</strong> Gihan S Gamage</p>
+            <p><strong>App:</strong> GPA Master</p>
+            <p><strong>Platform:</strong> Android</p>
+            <p><strong>Category:</strong> Education / Productivity</p>
+            <p><strong>Support email:</strong> <a href="mailto:support@gpamaster.app">support@gpamaster.app</a></p>
+          </article>
+          <article class="card" id="contact">
+            <h3>Support</h3>
+            <p>If users need help with GPA calculations, semester setup, or app issues, they can contact the developer directly.</p>
+            <ul class="clean">
+              <li>Email support for questions or bug reports.</li>
+              <li>Website page for privacy policy and product details.</li>
+              <li>Google Play listing can link to this page as the app website.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-box">
+      <div>© 2026 GPA Master. All rights reserved.</div>
+      <div>Built as a support website for the Google Play listing.</div>
+    </div>
+  </footer>
+</body>
+</html>
